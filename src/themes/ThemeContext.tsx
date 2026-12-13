@@ -17,7 +17,9 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
-const LS_KEY = 'perfilweb-theme-v2'
+// Subir la versión al cambiar el tema predeterminado: así también lo ven quienes
+// ya tenían otro guardado.
+const LS_KEY = 'perfilweb-theme-v3'
 
 function applyTheme(theme: ThemeDefinition) {
   const root = document.documentElement

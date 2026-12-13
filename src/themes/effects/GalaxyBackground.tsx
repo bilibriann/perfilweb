@@ -254,41 +254,6 @@ function ParallaxStars() {
   )
 }
 
-function DeathStar() {
-  return (
-    <div
-      style={{
-        position: 'absolute',
-        top: '9%',
-        right: '8%',
-        width: '15vmin',
-        height: '15vmin',
-        minWidth: 110,
-        minHeight: 110,
-        maxWidth: 220,
-        maxHeight: 220,
-        zIndex: 2,
-      }}
-      aria-hidden="true"
-    >
-      {/* Estrella de la Muerte (asset 1024×1024, fondo transparente) */}
-      <img
-        src="/assets/death-star.png"
-        alt=""
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'contain',
-          filter:
-            'brightness(1.15) contrast(1.08) saturate(1.2) drop-shadow(0 0 14px rgba(120,170,255,0.35))',
-        }}
-      />
-    </div>
-  )
-}
-
 export default function GalaxyBackground() {
   return (
     <div
@@ -341,8 +306,6 @@ export default function GalaxyBackground() {
         }}
       />
 
-      {/* Estrella de la Muerte, a lo lejos */}
-      <DeathStar />
 
       {/* Campo de estrellas radial (canvas 2D) */}
       <ParallaxStars />

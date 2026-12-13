@@ -146,11 +146,6 @@ body {
   100% { transform: translate(-50%, -50%) rotate(360deg); }
 }
 
-@keyframes deathstar-drift {
-  0%, 100% { transform: translate(0, 0) rotate(-6deg); }
-  50%       { transform: translate(-1.5%, 1%) rotate(-4deg); }
-}
-
 /* ─── TIE Flyby — patrullas cruzando en diagonal (Hero) ────────────────── */
 /* Cruce arriba-izq → abajo-der; el tramo visible ocurre en el primer ~45%
    de la animación y luego la nave queda fuera de pantalla (hueco entre
@@ -172,8 +167,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .tie-flyby-ship { animation: none; opacity: 0; }
-  /* El brillo de Cypress queda quieto, con una intensidad intermedia. */
-  .brillo-cypress { animation: none !important; opacity: 0.5; }
 }
 
 /* ─── Scroll-to-Type Effect ────────────────────────────────────────────── */

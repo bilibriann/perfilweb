@@ -60,38 +60,30 @@ export const THEMES: ThemeDefinition[] = [
     },
   },
   {
-    // Igual que "Estelar" pero sin el fondo animado: fondos lisos y la línea
-    // wave (DataWaveDivider) entre secciones, como en 796d29d.
-    // El id sigue siendo 'cypress' (nombre de su primera paleta, verde) para no
-    // perder la elección guardada en localStorage; la paleta ahora es grafito.
-    id: 'cypress',
-    label: 'Grafito',
-    type: 'simple',
-    preview: 'linear-gradient(135deg, #0D1117 0%, #222934 50%, #0D1117 100%)',
+    // Fondo de 21st.dev: foco cian, cuadrícula que reacciona al cursor y grano
+    // (components/ui/background-snippets-noise-effect11.tsx).
+    id: 'reticula',
+    label: 'Retícula',
+    type: 'premium',
+    preview: 'radial-gradient(circle at 50% 20%, #155e6b 0%, #0a0a0a 75%)',
     vars: {
-      // bg/surface = fondo de proyectos (#222934, debe coincidir con
-      // CYPRESS_PROJECTS en page.tsx); el hero lleva su propio tono más oscuro.
-      '--theme-bg': '#222934',
-      '--theme-surface': '#222934',
-      // Paneles un punto más claros que el fondo de proyectos, para que las
-      // tarjetas sigan destacando sobre él.
-      '--theme-panel': 'rgba(44,52,64,0.92)',
-      '--theme-panel-hover': 'rgba(52,61,75,0.95)',
-      '--theme-bg-alt': '#0A0D12',
-      // Paleta sobria: grafito neutro, blanco roto, grises azulados y un
-      // acento azul acero apagado, para que el conjunto se vea serio.
-      '--theme-border': 'rgba(230,234,240,0.10)',
-      '--theme-border-hover': 'rgba(143,169,199,0.45)',
-      '--theme-fg': '#E6EAF0',
-      '--theme-fg-muted': '#A0AAB8',
-      '--theme-fg-dim': '#6B7585',
-      '--theme-accent': '#8FA9C7',
-      '--theme-accent-rgb': '143,169,199',
-      '--theme-accent-on': '#0D1117',
-      '--theme-glow-1': 'rgba(143,169,199,0.08)',
-      '--theme-glow-2': 'rgba(143,169,199,0.05)',
+      '--theme-bg': '#0a0a0a',
+      '--theme-surface': 'rgba(10,10,10,0.80)',
+      '--theme-panel': 'rgba(18,20,22,0.90)',
+      '--theme-panel-hover': 'rgba(27,30,33,0.94)',
+      '--theme-bg-alt': '#0d0f10',
+      '--theme-border': 'rgba(148,163,184,0.18)',
+      '--theme-border-hover': 'rgba(34,211,238,0.45)',
+      '--theme-fg': '#f1f5f9',
+      '--theme-fg-muted': '#a3afbf',
+      '--theme-fg-dim': '#78859a',
+      '--theme-accent': '#22d3ee',
+      '--theme-accent-rgb': '34,211,238',
+      '--theme-accent-on': '#0a0a0a',
+      '--theme-glow-1': 'rgba(34,211,238,0.14)',
+      '--theme-glow-2': 'rgba(34,211,238,0.08)',
     },
   },
 ]
 
-export const DEFAULT_THEME_ID = 'cypress' // Grafito
+export const DEFAULT_THEME_ID = 'reticula'
