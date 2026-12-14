@@ -3,8 +3,8 @@
 /**
  * Fondo "Noise Effect 11" de 21st.dev (foco cian + cuadrícula + grano),
  * adaptado para que la malla completa se desplace en vertical y horizontal. Al
- * mover el cursor acelera y cambia de rumbo al azar, y las casillas por las que
- * pasa se iluminan y se apagan de a poco.
+ * mover el cursor acelera y cambia de rumbo al azar, y se marca la casilla por
+ * la que va pasando (solo esa, sin estela); con el cursor quieto se apaga.
  *
  * El grano se genera una sola vez y se desplaza; el original recalculaba un
  * millón de píxeles cada dos cuadros.
@@ -19,8 +19,8 @@ const PAUSA = 250 // ms quieto para que el próximo movimiento cambie el rumbo
 const SUAVIDAD = 1.5 // qué tan rápido toma la nueva velocidad (mayor = brusco)
 
 const LUZ_COLOR = '34,211,238' // el cian del foco
-const LUZ_ALFA = 0.5 // opacidad de la casilla recién encendida
-const LUZ_APAGADO = 0.45 // s: constante de tiempo de la estela
+const LUZ_ALFA = 0.16 // opacidad de la casilla bajo el cursor
+const LUZ_APAGADO = 0.3 // s: qué tan lento se apaga al detener el cursor
 
 const RUMBOS = [
   [1, 0],
@@ -51,19 +51,12 @@ function MallaEnMovimiento() {
     let raf = 0
     let previo = 0
 
-    // Casillas encendidas, con índices relativos a la malla para que la luz
-    // viaje con ella. `columna` y `fila` cuentan las vueltas que descarta el %.
-    const encendidas = new Map<string, { i: number; j: number; nivel: number }>()
+    // Casilla marcada, con índices relativos a la malla para que la luz viaje
+    // con ella. `columna` y `fila` cuentan las vueltas que descarta el %.
+    let casilla: { i: number; j: number; nivel: number } | null = null
     let columna = 0
     let fila = 0
-    let raton: { x: number; y: number } | null = null
     let pintado = false
-
-    const encender = (px: number, py: number) => {
-      const i = Math.floor((px - x) / CELDA) - columna
-      const j = Math.floor((py - y) / CELDA) - fila
-      encendidas.set(`${i},${j}`, { i, j, nivel: 1 })
-    }
 
     const ajustar = () => {
       const dpr = window.devicePixelRatio || 1
@@ -73,24 +66,19 @@ function MallaEnMovimiento() {
     }
 
     const iluminar = (dt: number) => {
-      // También con el ratón quieto: la malla sigue pasando por debajo.
-      if (raton) encender(raton.x, raton.y)
-      if (!pintado && encendidas.size === 0) return
-      ctx.clearRect(0, 0, luz.clientWidth, luz.clientHeight)
-      const apagado = Math.exp(-dt / LUZ_APAGADO)
-      encendidas.forEach((c, clave) => {
-        ctx.fillStyle = `rgba(${LUZ_COLOR},${c.nivel * LUZ_ALFA})`
-        // El primer píxel de cada celda es la línea: se rellena solo el interior.
-        ctx.fillRect(
-          (c.i + columna) * CELDA + x + 1,
-          (c.j + fila) * CELDA + y + 1,
-          CELDA - 1,
-          CELDA - 1,
-        )
-        c.nivel *= apagado
-        if (c.nivel < 0.02) encendidas.delete(clave)
-      })
-      pintado = encendidas.size > 0
+      if (pintado) ctx.clearRect(0, 0, luz.clientWidth, luz.clientHeight)
+      pintado = casilla !== null
+      if (!casilla) return
+      ctx.fillStyle = `rgba(${LUZ_COLOR},${casilla.nivel * LUZ_ALFA})`
+      // El primer píxel de cada celda es la línea: se rellena solo el interior.
+      ctx.fillRect(
+        (casilla.i + columna) * CELDA + x + 1,
+        (casilla.j + fila) * CELDA + y + 1,
+        CELDA - 1,
+        CELDA - 1,
+      )
+      casilla.nivel *= Math.exp(-dt / LUZ_APAGADO)
+      if (casilla.nivel < 0.02) casilla = null
     }
 
     const ciclo = (ahora: number) => {
@@ -117,16 +105,15 @@ function MallaEnMovimiento() {
     }
 
     const mover = (e: PointerEvent) => {
-      if (e.pointerType === 'mouse') {
-        // Recorre el tramo completo: un gesto rápido no deja casillas sin encender.
-        const desde = raton ?? { x: e.clientX, y: e.clientY }
-        const dx = e.clientX - desde.x
-        const dy = e.clientY - desde.y
-        const pasos = Math.max(1, Math.ceil(Math.hypot(dx, dy) / (CELDA / 3)))
-        for (let n = 1; n <= pasos; n++) {
-          encender(desde.x + (dx * n) / pasos, desde.y + (dy * n) / pasos)
+      // El navegador también emite el evento al hacer scroll con el ratón quieto:
+      // sin desplazamiento real no se marca nada.
+      const seMovio = !cursor || cursor.x !== e.clientX || cursor.y !== e.clientY
+      if (e.pointerType === 'mouse' && seMovio) {
+        casilla = {
+          i: Math.floor((e.clientX - x) / CELDA) - columna,
+          j: Math.floor((e.clientY - y) / CELDA) - fila,
+          nivel: 1,
         }
-        raton = { x: e.clientX, y: e.clientY }
       }
       const ahora = performance.now()
       if (cursor) recorrido += Math.hypot(e.clientX - cursor.x, e.clientY - cursor.y)
@@ -139,10 +126,6 @@ function MallaEnMovimiento() {
       ultimoMovimiento = ahora
     }
 
-    const salir = () => {
-      raton = null
-    }
-
     const iniciar = () => {
       cancelAnimationFrame(raf)
       previo = performance.now()
@@ -152,13 +135,11 @@ function MallaEnMovimiento() {
     ajustar()
     iniciar()
     window.addEventListener('resize', ajustar)
-    document.documentElement.addEventListener('pointerleave', salir)
     window.addEventListener('pointermove', mover, { passive: true })
     reducido.addEventListener('change', iniciar)
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', ajustar)
-      document.documentElement.removeEventListener('pointerleave', salir)
       window.removeEventListener('pointermove', mover)
       reducido.removeEventListener('change', iniciar)
     }
