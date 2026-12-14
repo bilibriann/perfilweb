@@ -94,6 +94,16 @@ const PROYECTOS: Proyecto[] = [
     enlaces: [],
     icono: <Globe size={26} />,
   },
+  {
+    titulo: 'ZINFRA Solutions — Sitio Web Corporativo',
+    descripcion:
+      'Sitio web corporativo para proveedor de equipos industriales en Chile. Next.js, React y Tailwind CSS con productos organizados por línea (instrumentación, neumática, vapor y válvulas), catálogos PDF descargables, solicitud de cotización y diseño responsivo.',
+    etiquetas: ['Next.js', 'React', 'Tailwind CSS'],
+    enlaces: [{ etiqueta: 'Web', url: 'https://www.zinfrasolutions.com/' }],
+    icono: <Globe size={26} />,
+    // Captura propia: mShots responde 403 para este dominio.
+    imagen: '/zinfra-preview.jpg',
+  },
 ];
 
 export default function SeccionProyectos({ bg }: { bg: string }) {
